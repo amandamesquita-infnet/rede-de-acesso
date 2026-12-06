@@ -94,7 +94,7 @@ A base integrada contém os 5.570 municípios brasileiros e não apresenta valor
 
 ## Coleta por Web Scraping
 
-A coleta textual é realizada nas páginas de notícias do **Ministério das Comunicações**, utilizando as bibliotecas `requests` e `BeautifulSoup`.
+A coleta textual histórica foi realizada nas páginas de notícias do **Ministério das Comunicações**, utilizando as bibliotecas `requests` e `BeautifulSoup`. A técnica definitiva da versão PB está descrita na atualização complementar ao final deste relatório.
 
 O processo é executado pelo arquivo:
 
@@ -114,7 +114,7 @@ Na execução realizada para o projeto foram identificadas:
 - 44 notícias referentes a novembro;
 - 45 notícias referentes a outubro.
 
-A coleta final contém **89 notícias**.
+A coleta histórica, realizada durante os Testes de Performance, contém **89 notícias**.
 
 Para cada notícia são coletados os seguintes campos:
 
@@ -143,7 +143,7 @@ Os testes mostraram que os dados necessários já estavam disponíveis no HTML r
 
 Por esse motivo, a combinação `requests` + `BeautifulSoup` foi considerada suficiente para a fonte utilizada.
 
-O Selenium não foi incorporado porque acrescentaria uma dependência e uma camada adicional de complexidade sem necessidade técnica para essa coleta.
+Na coleta histórica, o Selenium não foi incorporado porque acrescentaria uma dependência e uma camada adicional de complexidade sem necessidade técnica naquele momento. Na revisão final, foi utilizado como ferramenta de diagnóstico da nova estrutura do portal.
 
 ---
 
@@ -156,7 +156,8 @@ Os principais conjuntos de dados processados pelo projeto são:
 | `acesso_internet_municipios.csv` | 5.570 | Indicador municipal de domicílios sem acesso à internet | Base do indicador de inclusão digital |
 | `renda_municipios.csv` | 5.570 | Renda mediana domiciliar per capita | Dimensão socioeconômica da análise |
 | `dados_integrados.csv` | 5.570 | Integração dos indicadores de internet e renda | Análises municipais, visualizações e Assistente ESG |
-| `noticias_mcom.csv` | 89 | Título, data, resumo e link das notícias coletadas | Análise textual, visualizações e modelagem temática |
+| `noticias_mcom_historico_tp3.csv` | 89 | Base histórica de títulos, datas, resumos e links | Preservação da coleta original |
+| `noticias_mcom.csv` | 198 | Base textual atualizada | Análise textual e visualizações da versão final |
 | `banco_de_provas.csv` | 30 | Notícias reais rotuladas manualmente | Avaliação dos modelos de classificação |
 
 ---
@@ -400,3 +401,448 @@ A evolução do projeto demonstra a utilização dos dados em diferentes etapas:
 7. **Apresentação:** dashboard Streamlit integrado à FastAPI.
 
 Dessa forma, os dados coletados não são utilizados apenas para exibição. Eles percorrem todo o fluxo da aplicação e servem de base tanto para as análises quantitativas quanto para as funcionalidades de Inteligência Artificial.
+
+
+
+---
+
+## Atualizações para o Projeto de Bloco
+
+Data da revisão: 06/12/2026.
+
+### Diagnóstico da base municipal integrada
+
+Foi realizado um novo diagnóstico do arquivo:
+
+`02_data_ingest_understanding/data/dados_integrados.csv`
+
+| Característica | Resultado |
+|---|---:|
+| Registros | 5.570 |
+| Variáveis | 4 |
+| Valores ausentes em codigo_ibge | 0 |
+| Valores ausentes em municipio | 0 |
+| Valores ausentes em percentual_sem_internet | 0 |
+| Valores ausentes em renda_mediana_per_capita | 0 |
+| Registros válidos na análise de prioridades | 5.570 |
+| Registros excluídos da análise | 0 |
+
+A função de análise também verifica a unicidade dos códigos IBGE, a presença de valores finitos, o intervalo percentual entre zero e cem e a existência de valores não negativos de renda.
+
+A execução com a base nacional foi concluída sem identificação de duplicidades entre os registros válidos.
+
+### Dicionário das variáveis principais
+
+| Variável | Natureza | Unidade | Origem |
+|---|---|---|---|
+| codigo_ibge | Identificador municipal | Código de sete dígitos | IBGE |
+| municipio | Identificação territorial | Nome e sigla da UF | IBGE |
+| percentual_sem_internet | Quantitativa | Percentual de domicílios | SIDRA, tabela 9936 |
+| renda_mediana_per_capita | Quantitativa | Reais | SIDRA, tabela 10295 |
+
+O código IBGE é tratado como identificador textual durante a integração e disponibilização pela API, embora possa ser inferido como inteiro na leitura automática do CSV.
+
+### Variáveis derivadas
+
+Durante a execução da aplicação são produzidas variáveis auxiliares.
+
+| Variável | Descrição |
+|---|---|
+| uf | Sigla da unidade da federação extraída do campo municipio |
+| municipio_nome | Nome do município sem a sigla da UF |
+| prioridade | Classificação exploratória por renda e exclusão digital |
+| selecionado | Indicador visual do município escolhido pelo usuário |
+
+Essas variáveis são produzidas durante a análise, sem modificar permanentemente a base integrada.
+
+### Análise exploratória
+
+Na versão final foi incorporada uma visualização conjunta dos indicadores municipais por meio de um gráfico de dispersão interativo.
+
+O gráfico apresenta a renda mediana per capita no eixo horizontal e o percentual de domicílios sem internet no eixo vertical.
+
+Cada ponto representa um município.
+
+As linhas de referência correspondem às medianas calculadas para o recorte selecionado.
+
+A visualização permite identificar diferentes combinações de renda e exclusão digital, sem estabelecer relações causais.
+
+### Metodologia de priorização
+
+A função `analisar_prioridades`, disponível em `src/analise_indicadores.py`, realiza os seguintes procedimentos:
+
+1. Conversão dos indicadores para valores numéricos.
+2. Identificação e exclusão de valores inválidos.
+3. Verificação de duplicidades nos códigos IBGE.
+4. Cálculo das medianas municipais.
+5. Aplicação do critério de prioridade potencial.
+
+São classificados como potencialmente prioritários os municípios com percentual sem internet estritamente superior à mediana do recorte e renda mediana per capita estritamente inferior à mediana das rendas medianas municipais.
+
+Municípios com valores iguais às referências não são classificados como prioritários.
+
+### Resultados observados
+
+| Indicador | Brasil | Rondônia |
+|---|---:|---:|
+| Registros válidos | 5.570 | 52 |
+| Mediana municipal sem internet | 19,015% | 12,57% |
+| Mediana das rendas medianas municipais | R$ 900,00 | R$ 902,00 |
+| Prioridade potencial | 2.142 | 19 |
+| Demais municípios | 3.428 | 33 |
+| Proporção de prioritários | 38,46% | 36,54% |
+
+Os cinco municípios prioritários de Rondônia com maiores percentuais de domicílios sem internet são:
+
+| Município | Domicílios sem internet | Renda mediana per capita |
+|---|---:|---:|
+| Vale do Anari | 25,43% | R$ 808,00 |
+| Governador Jorge Teixeira | 22,10% | R$ 704,00 |
+| Candeias do Jamari | 21,24% | R$ 680,00 |
+| Seringueiras | 18,94% | R$ 742,40 |
+| Cujubim | 18,29% | R$ 800,00 |
+
+Os resultados foram calculados utilizando a base integrada do projeto.
+
+A prioridade é relativa ao recorte selecionado. As classificações estadual e nacional não devem ser consideradas equivalentes.
+
+### Precisão na interpretação dos indicadores agregados
+
+A média dos percentuais municipais sem internet é uma média aritmética não ponderada.
+
+Ela não representa necessariamente o percentual de domicílios sem internet no conjunto da população estadual.
+
+Da mesma forma, a mediana das rendas medianas municipais não corresponde necessariamente à renda mediana da população da UF.
+
+Essas distinções foram incorporadas ao contexto factual do Assistente ESG.
+
+### Revisão da qualidade da base de notícias
+
+A base histórica foi novamente diagnosticada em 06/12/2026.
+
+| Característica | Resultado |
+|---|---:|
+| Notícias | 89 |
+| Variáveis | 4 |
+| Valores ausentes | 0 |
+| Links duplicados | 0 |
+| Data mais recente observada | 16/11/2026 |
+
+Os registros correspondem ao recorte de outubro e novembro de 2026.
+
+A base histórica permanece preservada.
+
+### Diagnóstico da mudança na fonte externa
+
+Durante a tentativa de ampliação da coleta, foram investigadas as páginas mensais de setembro, outubro, novembro e dezembro de 2026.
+
+| Página | Status HTTP | Tamanho do HTML | Notícias extraídas pelos seletores anteriores |
+|---|---:|---:|---:|
+| Setembro | 200 | 490.211 bytes | 0 |
+| Outubro | 200 | 489.378 bytes | 0 |
+| Novembro | 200 | 496.213 bytes | 0 |
+| Dezembro | 200 | 399.317 bytes | 0 |
+
+As requisições retornaram documentos HTML, mas os elementos utilizados pelo coletor original não estavam presentes.
+
+Uma investigação adicional da página de novembro apresentou:
+
+- Nenhum elemento article.
+- Nenhum elemento article.entry.
+- Nenhum elemento span.summary.
+- Nenhum elemento p.description.
+- Um elemento com a classe listing.
+- Presença de classes associadas a uma estrutura visual diferente da anteriormente utilizada.
+
+A investigação de links por meio de seletores mais abrangentes também não encontrou registros que correspondessem aos critérios estabelecidos.
+
+### Avaliação de técnica alternativa
+
+Foi desenvolvido um diagnóstico para investigar a possibilidade de obtenção de dados por uma API REST.
+
+A execução foi interrompida por uma resposta HTTP 404 durante a consulta ao robots.txt, antes de testar os endpoints candidatos.
+
+Portanto, não foi possível confirmar a disponibilidade ou indisponibilidade da API externa.
+
+Os diagnósticos iniciais não permitiram determinar a necessidade de Selenium. A investigação complementar confirmou sua utilidade para identificar o conteúdo renderizado e descobrir a API externa, mas demonstrou que a coleta definitiva pode ocorrer sem navegador.
+
+### Decisão sobre a aquisição textual
+
+A combinação Requests e BeautifulSoup foi suficiente para produzir a base histórica original.
+
+Entretanto, os resultados da investigação final demonstram que a reprodução da coleta atual exige adaptação técnica.
+
+Na primeira rodada, foi decidido preservar as 89 notícias anteriormente coletadas e documentar a limitação. A investigação complementar descrita ao final deste relatório permitiu superar essa dificuldade.
+
+Nenhum arquivo CSV foi substituído durante os diagnósticos.
+
+Essa ocorrência evidencia a necessidade de manutenção contínua em processos de aquisição dependentes de fontes externas.
+
+### Atualização do fluxo do Assistente ESG
+
+A versão final passou a reutilizar a função de priorização territorial empregada na Análise Municipal.
+
+O contexto factual inclui as medianas municipais, a quantidade de municípios prioritários, sua proporção e até cinco exemplos de municípios prioritários.
+
+O envio de exemplos selecionados limita o volume de informações encaminhadas ao LLM.
+
+Consequentemente, o assistente não possui acesso integral aos indicadores individuais de todos os municípios da UF.
+
+O histórico enviado à API contém até três interações anteriores completas e a pergunta atual.
+
+Os dados públicos consultados pelo assistente podem permanecer em cache durante cinco minutos.
+
+A memória conversacional permanece associada à sessão e não integra esse cache.
+
+### Dados complementares
+
+A versão final incorpora validações adicionais para o upload de dados municipais:
+
+- Presença do identificador codigo_ibge.
+- Formato de sete dígitos.
+- Unicidade dos códigos enviados.
+- Correspondência com os códigos existentes na base oficial.
+- Proteção contra sobrescrita das variáveis oficiais.
+- Validação da cardinalidade da integração.
+
+Os dados enviados são inicialmente tratados como texto, permanecem associados à sessão e não alteram permanentemente a base principal.
+
+A validação funcional dessas alterações integra os testes finais da aplicação.
+
+### Limitações consolidadas
+
+Os indicadores municipais representam o Censo Demográfico 2022.
+
+A análise territorial é descritiva, não causal.
+
+A classificação de prioridades é relativa e não constitui metodologia oficial de alocação de recursos.
+
+A base textual representa apenas as publicações institucionais coletadas no período selecionado.
+
+A atualização das notícias depende da adaptação do processo de aquisição à estrutura atual da fonte.
+
+O modelo local apresenta limitações de desempenho observadas no banco de provas.
+
+O Assistente ESG utiliza um conjunto limitado de fatos e pode produzir interpretações imprecisas, mesmo quando os indicadores fornecidos estão corretos.
+
+### Considerações finais
+
+A evolução do projeto demonstra a utilização dos dados ao longo do ciclo de Ciência de Dados, desde a aquisição até a disponibilização dos resultados e sua interpretação.
+
+- Os dados municipais sustentam a análise exploratória, a priorização territorial e o contexto do Assistente ESG.
+- Os dados textuais sustentam as visualizações de notícias e o banco de provas utilizado na avaliação dos modelos de classificação.
+
+A preservação das fontes e das evidências de avaliação contribui para a transparência e a reprodutibilidade do projeto.
+
+## Atualização Final da Base Textual — 06/12/2026
+
+<!-- Consolidacao da aquisicao textual - PB -->
+
+### 1. Contexto da investigação
+
+A coleta original compreendia 89 notícias de outubro
+e novembro de 2026.
+
+Os diagnósticos realizados na revisão final identificaram
+que os seletores empregados anteriormente deixaram
+de localizar os conteúdos.
+
+Quatro páginas mensais retornaram HTTP 200, mas não
+apresentaram os elementos esperados pelo coletor
+histórico.
+
+Esses resultados motivaram uma investigação adicional
+com navegador automatizado.
+
+### 2. Diagnóstico com Selenium
+
+O Selenium 4.54.0 foi utilizado com Chrome para
+examinar o HTML renderizado e as requisições HTTP
+realizadas durante o carregamento da página.
+
+| Indicador | Requests | Selenium |
+|---|---:|---:|
+| Tamanho do HTML de novembro | 496.213 bytes | 522.942 bytes |
+| Elementos article.entry | 0 | 0 |
+| Elementos span.summary | 0 | 0 |
+| Links candidatos de notícias | 0 | 24 |
+
+A investigação revelou requisições a endpoints com
+respostas estruturadas em JSON.
+
+Entre os endereços identificados estavam o endpoint
+mensal e o endpoint @querystring-search.
+
+### 3. Validação da aquisição por API
+
+A consulta direta ao endpoint mensal foi reproduzida
+com Requests, utilizando requisição GET.
+
+Foram obtidas respostas HTTP 200 em formato
+application/json, sem credenciais ou cookies do navegador.
+
+O endpoint mensal apresentava os campos necessários
+à reconstrução da base textual.
+
+| Campo externo | Variável final | Tratamento |
+|---|---|---|
+| title | titulo | Remoção de espaços externos |
+| description | resumo | Remoção de espaços externos |
+| effective | data | Conversão para America/Sao_Paulo e DD/MM/AAAA |
+| @id | link | Validação de domínio e recorte |
+| @type | Auxiliar | Seleção de News Item |
+| items_total | Controle | Verificação de completude |
+| batching.next | Controle | Paginação |
+
+Os campos auxiliares não são armazenados na base
+final de quatro variáveis.
+
+### 4. Correção da paginação
+
+A primeira tentativa de coleta foi interrompida porque
+a API retornava referências de paginação com a URL
+pública da página, sem o segmento ++api++.
+
+Foi desenvolvido um diagnóstico específico para
+examinar os endereços retornados.
+
+A correção consistiu em validar o domínio e o caminho
+mensal antes de reconstruir a URL REST, preservando
+os parâmetros de paginação retornados pela fonte.
+
+Após a correção, os quatro meses foram coletados.
+
+### 5. Resultado da aquisição
+
+| Mês | Páginas | Total da API | Recuperados | Válidos | Excluídos |
+|---|---:|---:|---:|---:|---:|
+| Setembro | 2 | 33 | 33 | 23 | 10 |
+| Outubro | 2 | 45 | 45 | 45 | 0 |
+| Novembro | 5 | 106 | 106 | 105 | 1 |
+| Dezembro | 1 | 25 | 25 | 25 | 0 |
+| Total | 10 | 209 | 209 | 198 | 11 |
+
+A recuperação correspondeu a 100% dos itens
+informados pela API durante a execução.
+
+A proporção aproveitada após os critérios de
+tratamento foi de 94,74%.
+
+### 6. Critérios de exclusão
+
+| Motivo | Registros |
+|---|---:|
+| Data efetiva fora do mês consultado | 9 |
+| Tipo diferente de News Item | 2 |
+| Total | 11 |
+
+Os registros com datas fora do mês não são
+necessariamente inválidos na origem.
+
+A exclusão decorre do critério temporal definido para
+a construção da base do projeto.
+
+### 7. Qualidade da base final
+
+| Verificação | Resultado |
+|---|---|
+| Dimensões | 198 linhas e 4 colunas |
+| Valores ausentes | 0 |
+| Campos vazios | 0 |
+| Links duplicados | 0 |
+| Data mínima | 01/09/2026 |
+| Data máxima | 04/12/2026 |
+| Codificação | UTF-8 com BOM |
+| Formato das datas | DD/MM/AAAA |
+
+A validação foi repetida antes da substituição da
+base utilizada pela FastAPI.
+
+### 8. Comparação com a coleta histórica
+
+| Verificação | Resultado |
+|---|---:|
+| Notícias históricas | 89 |
+| Notícias atuais | 198 |
+| Links coincidentes | 89 |
+| Links adicionais | 109 |
+| Links históricos não recuperados | 0 |
+| Divergências de datas nos links coincidentes | 0 |
+
+A base cresceu 122,47% em relação à versão histórica.
+
+A correspondência das 89 datas fornece sustentação
+empírica à utilização do campo effective como
+referência temporal das notícias neste projeto.
+
+Essa validação não implica que os títulos ou resumos
+das duas versões sejam necessariamente idênticos.
+
+### 9. Arquivos de dados
+
+| Arquivo | Registros | Finalidade |
+|---|---:|---|
+| noticias_mcom_historico_tp3.csv | 89 | Preservação da coleta original |
+| noticias_mcom_api.csv | 198 | Resultado da nova aquisição |
+| noticias_mcom.csv | 198 | Base utilizada pela FastAPI |
+
+O banco de provas de 30 notícias utilizado na
+modelagem foi preservado sem alterações.
+
+### 10. Cuidados na aquisição
+
+O novo coletor verifica o robots.txt, estabelece
+intervalo mínimo de um segundo entre consultas,
+utiliza timeout, valida o domínio e interrompe a
+execução diante de restrições ou inconsistências.
+
+A coleta foi realizada sem autenticação e sem
+contornar controles de acesso.
+
+A disponibilidade futura da fonte permanece sujeita
+a alterações institucionais e tecnológicas.
+
+O acesso indicado como permitido pelo robots.txt
+não substitui a observância das condições de uso
+e dos direitos aplicáveis ao conteúdo.
+
+### 11. Integração e utilização analítica
+
+A estrutura das quatro colunas foi preservada,
+permitindo a atualização da base sem alteração
+do contrato da FastAPI.
+
+O endpoint GET /noticias retornou HTTP 200
+e disponibilizou os 198 registros.
+
+A página Notícias utiliza filtros temporais,
+busca nos títulos e resumos, distribuição mensal,
+nuvem de palavras, frequência de termos e
+exportação em CSV e TXT.
+
+### 12. Limitações remanescentes
+
+A coleta corresponde a um recorte temporal
+delimitado, com dezembro representado parcialmente.
+
+A quantidade de notícias não constitui indicador
+direto de investimentos, resultados ou impacto de
+políticas públicas.
+
+A base apresenta conteúdo institucional e não
+representa toda a cobertura jornalística brasileira.
+
+A análise textual utiliza títulos e resumos,
+sem lematização ou classificação automática
+de toda a base ampliada.
+
+### 13. Artefatos relacionados
+
+- [Coletor histórico](coleta_noticias_mcom.py)
+- [Diagnóstico de HTML](investigar_html_mcom.py)
+- [Diagnóstico Selenium](diagnostico_selenium_mcom.py)
+- [Validação da API](validar_api_mcom.py)
+- [Diagnóstico da paginação](diagnostico_paginacao_mcom.py)
+- [Novo coletor](coleta_noticias_mcom_api.py)
+- [Base histórica](data/noticias_mcom_historico_tp3.csv)
+- [Base atual](data/noticias_mcom.csv)

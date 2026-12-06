@@ -4,3 +4,6 @@ __pycache__/
 .env
 .streamlit/secrets.toml
 modelos/
+
+# Configuracoes locais do VS Code
+.vscode/

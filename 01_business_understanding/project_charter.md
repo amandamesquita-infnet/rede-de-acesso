@@ -157,8 +157,6 @@ A estrutura adotada pode ser representada de forma simplificada como:
 
 ### Configuração da API
 
-### Configuração da API
-
 O endereço utilizado pela aplicação Streamlit para acessar a FastAPI é centralizado no arquivo `config.py`.
 
 Por padrão, a API é executada localmente em:
@@ -333,3 +331,218 @@ A inclusão do Assistente ESG busca reduzir a barreira entre o dado estruturado 
 | Relacionar a solução a ESG e ODS | Resultados interpretados no contexto de inclusão digital e ODS 4, 9 e 10 |
 | Manter uma experiência de uso simples | Navegação multipágina, filtros, indicadores e interface de chat integrados ao dashboard |
 | Preservar a segurança das credenciais | Chave da Groq armazenada em `.env` e excluída do versionamento |
+
+
+
+---
+
+## Atualizações para o Projeto de Bloco
+
+### Data da revisão
+
+06/12/2026.
+
+### Reavaliação do problema de negócio
+
+O problema central definido nas etapas anteriores permanece:
+
+> Quais municípios brasileiros apresentam maiores limitações de acesso digital e como essa condição se relaciona com indicadores de renda?
+
+Na versão final, a análise foi ampliada para apoiar uma decisão concreta: identificar municípios que devem receber atenção inicial em diagnósticos e no planejamento de ações de inclusão digital.
+
+A aplicação não determina automaticamente a distribuição de recursos públicos. Sua finalidade é fornecer evidências exploratórias para orientar investigações e decisões posteriores.
+
+### Objetivos específicos da versão final
+
+- Integrar e disponibilizar os indicadores municipais de acesso à internet e renda.
+- Representar visualmente a relação entre os indicadores.
+- Identificar municípios potencialmente prioritários.
+- Permitir a exportação dos resultados analíticos.
+- Disponibilizar uma API com contratos de resposta e tratamento de falhas.
+- Incorporar classificação temática com modelo local.
+- Facilitar a interpretação dos indicadores por meio de um Assistente ESG.
+- Garantir a reprodução local da solução.
+- Documentar as limitações identificadas durante o desenvolvimento.
+
+### Critério de priorização territorial
+
+Foi implementada uma metodologia exploratória baseada nas medianas dos indicadores municipais.
+
+Um município é classificado como potencialmente prioritário quando apresenta simultaneamente:
+
+1. Percentual de domicílios sem internet superior à mediana municipal do recorte analisado.
+2. Renda mediana per capita inferior à mediana das rendas medianas municipais desse recorte.
+
+A metodologia permite análises estaduais e nacionais.
+
+A escolha das medianas busca estabelecer referências transparentes, reduzindo a influência de valores extremos e evitando a criação de índices compostos com pesos arbitrários.
+
+A classificação é relativa ao recorte, não representa um indicador oficial e não demonstra relações causais.
+
+### Aplicação dos resultados à tomada de decisão
+
+A solução pode auxiliar gestores públicos na seleção de territórios para investigações complementares, diagnósticos de infraestrutura e planejamento de ações relacionadas à inclusão digital.
+
+A análise de Rondônia, por exemplo, identificou 19 municípios potencialmente prioritários entre os 52 registros da UF.
+
+Vale do Anari apresenta 25,43% de domicílios sem internet e renda mediana per capita de R$ 808,00, atendendo simultaneamente aos critérios estabelecidos.
+
+Essas informações podem orientar a seleção inicial de municípios para estudos adicionais, sem substituir avaliações técnicas sobre cobertura, qualidade da infraestrutura, custo dos serviços, população afetada e necessidades locais.
+
+### Metas e critérios verificáveis
+
+| Meta | Critério de sucesso |
+|---|---|
+| Cobertura municipal | Disponibilizar os 5.570 registros municipais da base integrada |
+| Completude dos indicadores | Não apresentar valores ausentes nos indicadores principais |
+| Integridade da identificação | Preservar a unicidade dos códigos IBGE |
+| Análise exploratória | Disponibilizar gráfico interativo de renda e exclusão digital |
+| Priorização territorial | Aplicar critérios reproduzíveis em Python |
+| Exportação | Permitir download dos resultados analíticos |
+| Integração da API | Disponibilizar seis rotas de consulta e processamento |
+| Robustez | Tratar entradas inválidas, indisponibilidade, erros internos e timeout |
+| Avaliação funcional | Executar e registrar uma suíte de testes automatizados |
+| Modelagem | Comparar pelo menos dois modelos utilizando o mesmo banco de provas |
+| Memória conversacional | Responder corretamente a perguntas dependentes do contexto anterior |
+| Controle de respostas sem sustentação | Reconhecer a ausência de informações não fornecidas ao LLM |
+| Reprodutibilidade | Documentar dependências, download do modelo e inicialização dos serviços |
+| Segurança | Manter as credenciais fora do repositório |
+| Transparência | Registrar limitações, falhas encontradas e resultados efetivamente observados |
+
+### Resultados alcançados
+
+A base integrada contém 5.570 municípios e não apresenta valores ausentes nas quatro variáveis analisadas.
+
+A análise exploratória identificou 2.142 municípios potencialmente prioritários no recorte nacional.
+
+A FastAPI foi atualizada para a versão 1.2.0, incorporando respostas personalizadas de validação, timeout no servidor e controle de concorrência.
+
+A suíte de testes automatizados apresentou 16 aprovações em 16 testes executados.
+
+O modelo local selecionado no TP4 foi preservado e validado também em ambiente CPU.
+
+O Assistente ESG foi integrado à metodologia de priorização territorial e apresentou resultados corretos nos testes de memória conversacional e reconhecimento de informações indisponíveis.
+
+Esses resultados constituem evidências técnicas e funcionais. Não representam validação institucional por gestores públicos nem comprovação de impactos sociais.
+
+### Aprimoramento da relação com ESG e ODS
+
+O projeto está relacionado principalmente à dimensão social do ESG.
+
+Sua contribuição para o ODS 4 está na possibilidade de identificar territórios para investigação de barreiras ao acesso a recursos educacionais digitais.
+
+Em relação ao ODS 9, os resultados podem subsidiar diagnósticos de conectividade e planejamento de infraestrutura.
+
+Quanto ao ODS 10, a análise conjunta de renda e acesso à internet permite identificar municípios com vulnerabilidades simultâneas.
+
+Os indicadores disponíveis não medem diretamente resultados educacionais, qualidade da infraestrutura ou efeitos de intervenções públicas.
+
+### Riscos e estratégias de mitigação
+
+| Risco | Possível consequência | Estratégia adotada |
+|---|---|---|
+| Alteração da estrutura do portal de notícias | Falha na atualização da coleta | Diagnóstico com Selenium, adoção da API REST e preservação de snapshots locais |
+| Indisponibilidade da FastAPI | Interrupção de consultas | Tratamento de falhas na interface |
+| Indisponibilidade do modelo local | Impossibilidade de classificar textos | Manutenção das demais rotas da API |
+| Inferência prolongada | Aumento do tempo de resposta | Timeout no servidor e no cliente |
+| Inferências simultâneas | Sobrecarga do modelo | Controle de concorrência |
+| Indisponibilidade da Groq | Interrupção do Assistente ESG | Tratamento específico de erros |
+| Respostas imprecisas do LLM | Interpretações inadequadas | Contexto factual, prompt estruturado e revisão humana |
+| Upload inadequado | Comprometimento da integridade dos dados | Validação de códigos e proteção das colunas oficiais |
+| Exposição de credenciais | Acesso indevido à API externa | Variáveis de ambiente e exclusão do arquivo .env do Git |
+| Defasagem temporal dos indicadores | Interpretação como situação atual | Identificação explícita do ano de referência |
+
+### Revisão do escopo de aquisição textual
+
+Durante a revisão final, os seletores utilizados na coleta original deixaram de localizar as notícias nas páginas mensais do Ministério das Comunicações.
+
+Foram realizadas investigações da estrutura HTML e de uma possível alternativa de obtenção por API.
+
+Os diagnósticos não permitiram concluir uma nova coleta válida.
+
+Na primeira rodada de diagnósticos, foi preservada a base histórica de 89 notícias e registrada a necessidade de adaptação do coletor. A investigação complementar realizada posteriormente permitiu resolver essa pendência mediante identificação e validação da API REST utilizada pelo portal.
+
+A decisão evita substituir um conjunto de dados funcional por resultados incompletos ou não validados.
+
+### Considerações sobre a aceitação
+
+A aceitação técnica do projeto considera a execução dos testes automatizados, a validação das funcionalidades e a consistência dos resultados analíticos observados.
+
+Não houve avaliação formal da aplicação por gestores públicos externos ao desenvolvimento acadêmico.
+
+A validação com usuários reais permanece como oportunidade de evolução.
+
+### Escopo futuro
+
+Entre as possibilidades de continuidade estão:
+
+- Adaptação da coleta à nova estrutura do portal institucional.
+- Incorporação de séries históricas e indicadores adicionais.
+- Ampliação do banco de provas dos modelos.
+- Avaliação sistemática das respostas do Assistente ESG.
+- Validação das funcionalidades com gestores e analistas.
+- Avaliação de alternativas de implantação pública.
+
+A versão final constitui uma solução acadêmica de apoio analítico, desenvolvida com dados reais e fundamentada nas metodologias CRISP-DM e TDSP.
+
+## Consolidação da Aquisição Textual no Projeto de Bloco
+
+<!-- Consolidacao da aquisicao textual - PB -->
+
+### Revisão do escopo de aquisição
+
+A coleta histórica realizada durante os Testes de
+Performance utilizou Requests e BeautifulSoup.
+
+Durante a revisão final, alterações observadas na
+estrutura do portal impediram a reprodução da técnica
+original.
+
+A investigação com Selenium identificou o conteúdo
+renderizado e os endpoints utilizados pelo portal.
+
+A aquisição definitiva passou a utilizar consultas
+diretas à API REST com Requests.
+
+### Resultados e critérios de sucesso
+
+| Critério | Resultado |
+|---|---|
+| Ampliação da cobertura temporal | De dois para quatro meses |
+| Base textual original | 89 notícias |
+| Base textual final | 198 notícias |
+| Notícias adicionais | 109 |
+| Registros históricos recuperados | 89 de 89 |
+| Divergências de datas históricas | 0 |
+| Itens recuperados em relação ao total informado pela API | 209 de 209 |
+| Campos ausentes ou vazios na base final | 0 |
+| Links duplicados na base final | 0 |
+
+A página Notícias foi aprimorada com filtros de
+período, busca textual, distribuição mensal e
+exportação em CSV e TXT.
+
+As 12 verificações funcionais complementares foram
+aprovadas em 06/12/2026.
+
+### Atualização dos riscos
+
+O risco materializado de incompatibilidade dos
+seletores originais foi tratado nesta revisão.
+
+Permanece o risco de futuras alterações nos endpoints,
+no formato dos dados ou nas condições de acesso à
+fonte institucional.
+
+A mitigação consiste em manter os dados processados
+versionados, separar aquisição e execução da aplicação,
+documentar os diagnósticos e validar a coleta antes de
+substituir a base oficial.
+
+O Selenium constitui uma ferramenta opcional de
+investigação e não é necessário para a execução
+cotidiana da solução.
+
+As informações textuais complementam o contexto dos
+indicadores municipais, sem constituir evidência
+isolada de impacto ou efetividade de políticas públicas.

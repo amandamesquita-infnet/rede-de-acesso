@@ -1,0 +1,155 @@
+python : test_01_status_api (__main__.TestesAPI.test_01_status_api) ... INFO:rede_de_acesso:Carregando modelo local...
+No linha:1 caractere:1
++ python 05_acceptance\teste_api.py 2>&1 | Out-File -FilePath 05_accept ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_01_status_...modelo local...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_02_listagem_municipios (__main__.TestesAPI.test_02_listagem_municipios) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: GET http://testserver/municipios "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_03_consulta_municipio (__main__.TestesAPI.test_03_consulta_municipio) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: GET http://testserver/municipios/1101757 "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_04_municipio_inexistente (__main__.TestesAPI.test_04_municipio_inexistente) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: GET http://testserver/municipios/0000000 "HTTP/1.1 404 Not Found"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_05_comparacao_municipios (__main__.TestesAPI.test_05_comparacao_municipios) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: POST http://testserver/comparacao "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_06_listagem_noticias (__main__.TestesAPI.test_06_listagem_noticias) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: GET http://testserver/noticias "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_07_classificacao_valida (__main__.TestesAPI.test_07_classificacao_valida) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:rede_de_acesso:InferÛncia concluÝda em 0.001 segundos. Categoria: INCLUSAO_CAPACITACAO_DIGITAL
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_08_texto_curto (__main__.TestesAPI.test_08_texto_curto) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+WARNING:rede_de_acesso:Entrada invßlida: 1 erro(s) de validaþÒo.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 422 Unprocessable Content"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_09_texto_acima_do_limite (__main__.TestesAPI.test_09_texto_acima_do_limite) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+WARNING:rede_de_acesso:Entrada invßlida: 1 erro(s) de validaþÒo.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 422 Unprocessable Content"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_10_campo_obrigatorio_ausente (__main__.TestesAPI.test_10_campo_obrigatorio_ausente) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+WARNING:rede_de_acesso:Entrada invßlida: 1 erro(s) de validaþÒo.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 422 Unprocessable Content"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_11_campo_adicional (__main__.TestesAPI.test_11_campo_adicional) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+WARNING:rede_de_acesso:Entrada invßlida: 1 erro(s) de validaþÒo.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 422 Unprocessable Content"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_12_modelo_indisponivel (__main__.TestesAPI.test_12_modelo_indisponivel) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 503 Service Unavailable"
+INFO:httpx2:HTTP Request: GET http://testserver/municipios "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_13_timeout_servidor (__main__.TestesAPI.test_13_timeout_servidor) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+WARNING:rede_de_acesso:HTTP 504 - Limite de 0.1 segundos excedido.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 504 Gateway Timeout"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_14_modelo_ocupado (__main__.TestesAPI.test_14_modelo_ocupado) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+WARNING:rede_de_acesso:Nova inferÛncia recusada: modelo ocupado.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 503 Service Unavailable"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_15_erro_interno (__main__.TestesAPI.test_15_erro_interno) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+ERROR:rede_de_acesso:Falha durante a inferÛncia local: RuntimeError
+ERROR:rede_de_acesso:Erro interno nÒo tratado.
+Traceback (most recent call last):
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\routing.py", line 2809, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\routing.py", line 1328, in handle
+    await super().handle(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\routing.py", line 280, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\routing.py", line 166, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\routing.py", line 152, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\routing.py", line 745, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\amand\Projetos\rede-de-acesso\.venv\Lib\site-packages\fastapi\routing.py", line 372, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\amand\Projetos\rede-de-acesso\api.py", line 627, in processar_texto
+    resultado = tarefa_async.result()
+  File "C:\Users\amand\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\amand\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "C:\Users\amand\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\amand\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\amand\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1241, in _execute_mock_call
+    raise effect
+RuntimeError: Falha simulada para teste.
+INFO:httpx2:HTTP Request: POST http://testserver/processar_texto "HTTP/1.1 500 Internal Server Error"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+test_16_documentacao_openapi (__main__.TestesAPI.test_16_documentacao_openapi) ... INFO:rede_de_acesso:Carregando modelo local...
+INFO:rede_de_acesso:Modelo local carregado.
+INFO:httpx2:HTTP Request: GET http://testserver/openapi.json "HTTP/1.1 200 OK"
+INFO:rede_de_acesso:Recursos da API liberados.
+ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.522s
+
+OK
